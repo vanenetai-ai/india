@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package india.user.v1;
+
+option go_package = "github.com/india/betting/proto/user;userpb";
+
+// 用户等级（影响返利倍率）
+enum UserTier {
+  USER_TIER_NORMAL   = 0;  // 普通  5%
+  USER_TIER_VIP      = 1;  // VIP   8%
+  USER_TIER_PLATINUM = 2;  // 白金 12%
+}
+
+message User {
+  string   user_id = 1;
+  string   phone = 2;
+  string   nickname = 3;
+  string   invite_code = 4;       // 自己的邀请码
+  string   referrer_id = 5;       // 上级推荐人
+  UserTier tier = 6;
+  double   balance = 7;           // 主账户余额（USDT）
+  bool     frozen = 8;            // 是否封号
+  int64    created_at = 9;
+}
+
+message GetProfileRequest {}
+
+message GetProfileResponse {
+  User user = 1;
+}
+
+message UpdateProfileRequest {
+  string nickname = 1;
+}

@@ -1,0 +1,121 @@
+syntax = "proto3";
+
+package india.game.v1;
+
+option go_package = "github.com/india/betting/proto/game;gamepb";
+
+// =====================================================
+// 通用
+// =====================================================
+enum GameType {
+  GAME_TYPE_UNSPECIFIED = 0;
+  GAME_TYPE_WIN_GO      = 1;
+  GAME_TYPE_COIN_TOSS   = 2;
+  GAME_TYPE_RESERVED    = 3;   // 预留第三个游戏
+}
+
+enum BetStatus {
+  BET_STATUS_PENDING = 0;
+  BET_STATUS_WIN     = 1;
+  BET_STATUS_LOSE    = 2;
+  BET_STATUS_REFUND  = 3;
+}
+
+// =====================================================
+// Win Go（红绿 / 大小双色）
+// =====================================================
+enum WinGoOption {
+  WIN_GO_UNSPECIFIED = 0;
+  WIN_GO_RED         = 1;
+  WIN_GO_GREEN       = 2;
+  WIN_GO_BIG         = 3;
+  WIN_GO_SMALL       = 4;
+  WIN_GO_NUMBER      = 5;  // 直接押数字 0-9
+}
+
+message WinGoBet {
+  string      bet_id = 1;
+  string      user_id = 2;
+  string      issue_no = 3;       // 期号
+  WinGoOption option = 4;
+  int32       number = 5;         // option=NUMBER 时使用
+  double      amount = 6;
+  BetStatus   status = 7;
+  double      payout = 8;
+  int64       created_at = 9;
+}
+
+message PlaceWinGoBetRequest {
+  string      issue_no = 1;
+  WinGoOption option = 2;
+  int32       number = 3;
+  double      amount = 4;
+}
+
+message PlaceWinGoBetResponse {
+  WinGoBet bet = 1;
+}
+
+message WinGoIssueResult {
+  string issue_no = 1;
+  int32  result_number = 2;       // 0-9
+  string color = 3;               // red / green / mixed
+  string size = 4;                // big / small
+  int64  draw_at = 5;
+}
+
+message GetWinGoHistoryRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+}
+
+message GetWinGoHistoryResponse {
+  repeated WinGoIssueResult results = 1;
+  int64 total = 2;
+}
+
+// =====================================================
+// Coin Toss（抛硬币）
+// =====================================================
+enum CoinSide {
+  COIN_SIDE_UNSPECIFIED = 0;
+  COIN_SIDE_HEAD        = 1;  // 正面
+  COIN_SIDE_TAIL        = 2;  // 反面
+}
+
+message CoinTossBet {
+  string    bet_id = 1;
+  string    user_id = 2;
+  string    issue_no = 3;
+  CoinSide  side = 4;
+  double    amount = 5;        // 仅允许 1,5,10,20,100,500,1000
+  BetStatus status = 6;
+  double    payout = 7;
+  int64     created_at = 8;
+}
+
+message PlaceCoinTossBetRequest {
+  string   issue_no = 1;
+  CoinSide side = 2;
+  double   amount = 3;
+}
+
+message PlaceCoinTossBetResponse {
+  CoinTossBet bet = 1;
+}
+
+message CoinTossIssueResult {
+  string   issue_no = 1;
+  CoinSide result = 2;
+  int64    draw_at = 3;
+}
+
+message GetCoinTossHistoryRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+}
+
+message GetCoinTossHistoryResponse {
+  repeated CoinTossIssueResult results = 1;
+  int64 total = 2;
+}

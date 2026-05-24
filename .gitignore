@@ -1,0 +1,74 @@
+# ====== 敏感文件（务必不能进仓库）======
+private
+*.pem
+*.key
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+*.p12
+*.pfx
+.env
+.env.*
+!.env.example
+
+# ====== 编辑器 / OS ======
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ====== Go 后端 ======
+backend/bin/
+backend/dist/
+backend/tmp/
+backend/coverage.out
+backend/*.test
+backend/*.out
+backend/server
+backend/server.exe
+
+# ====== Flutter ======
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+*.iws
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+pubspec.lock
+**/ios/Pods/
+**/ios/.symlinks
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/android/.gradle/
+**/android/captures/
+**/android/local.properties
+**/android/key.properties
+**/android/app/release/
+**/android/app/profile/
+**/android/app/debug/
+**/web/build/
+
+# ====== Node / 工具链（如果以后有）======
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ====== Docker 运行时 ======
+docker-data/
+postgres-data/
+redis-data/
+pgadmin-data/
+
+# ====== 临时 / 日志 ======
+*.log
+logs/
+tmp/
+temp/

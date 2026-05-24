@@ -1,0 +1,130 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: india-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: india
+      POSTGRES_PASSWORD: india_pwd
+      POSTGRES_DB: india
+      TZ: Asia/Kolkata
+      PGTZ: Asia/Kolkata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # 同时把 SQL 迁移文件挂入 docker-entrypoint-initdb.d，作为首次空库时的兜底
+      - ./backend/migrations:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U india -d india"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: india-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: india-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_LISTEN_PORT: "80"
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: india-betting-backend:latest
+    container_name: india-betting-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./photo:/data/photos:ro
+    environment:
+      APP_ENV: prod
+      APP_PORT: "8080"
+
+      DB_DRIVER: postgres
+      DB_DSN: "host=postgres user=india password=india_pwd dbname=india port=5432 sslmode=disable TimeZone=Asia/Kolkata"
+      DB_MAX_IDLE_CONNS: "10"
+      DB_MAX_OPEN_CONNS: "100"
+      DB_CONN_MAX_LIFETIME_MIN: "60"
+      DB_CONN_MAX_IDLE_MIN: "10"
+
+      REDIS_ENABLED: "true"
+      REDIS_ADDR: "redis:6379"
+      REDIS_DB: "0"
+      REDIS_POOL_SIZE: "50"
+
+      JWT_SECRET: change-this-in-production
+      JWT_EXPIRE_HOURS: "72"
+      ADMIN_PHONE: "+910000000000"
+      ADMIN_PASSWORD: admin123
+      TZ: Asia/Kolkata
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  frontend_client:
+    build:
+      context: ./frontend_client
+      dockerfile: Dockerfile
+      args:
+        API_BASE: /api-proxy
+    image: india-betting-client-web:latest
+    container_name: india-betting-client-web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+  frontend_admin:
+    build:
+      context: ./frontend_admin
+      dockerfile: Dockerfile
+      args:
+        API_BASE: /api-proxy
+    image: india-betting-admin-web:latest
+    container_name: india-betting-admin-web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "81:80"
+
+volumes:
+  postgres_data:
+  redis_data:
+  pgadmin_data:

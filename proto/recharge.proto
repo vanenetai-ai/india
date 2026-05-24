@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package india.recharge.v1;
+
+option go_package = "github.com/india/betting/proto/recharge;rechargepb";
+
+enum RechargeStatus {
+  RECHARGE_STATUS_PENDING  = 0;
+  RECHARGE_STATUS_SUCCESS  = 1;
+  RECHARGE_STATUS_FAIL     = 2;
+  RECHARGE_STATUS_REVIEW   = 3;
+}
+
+enum WithdrawStatus {
+  WITHDRAW_STATUS_PENDING  = 0;
+  WITHDRAW_STATUS_APPROVED = 1;
+  WITHDRAW_STATUS_REJECTED = 2;
+  WITHDRAW_STATUS_PAID     = 3;
+}
+
+message RechargeOrder {
+  string         order_id = 1;
+  string         user_id = 2;
+  double         amount = 3;
+  string         channel = 4;       // upi / usdt / card
+  RechargeStatus status = 5;
+  string         tx_hash = 6;
+  int64          created_at = 7;
+}
+
+message CreateRechargeRequest {
+  double amount = 1;
+  string channel = 2;
+}
+
+message CreateRechargeResponse {
+  RechargeOrder order = 1;
+  string        pay_url = 2;
+}
+
+message WithdrawOrder {
+  string         order_id = 1;
+  string         user_id = 2;
+  double         amount = 3;
+  string         address = 4;
+  WithdrawStatus status = 5;
+  int64          created_at = 6;
+}
+
+message CreateWithdrawRequest {
+  double amount = 1;
+  string address = 2;
+}
+
+message CreateWithdrawResponse {
+  WithdrawOrder order = 1;
+}
+
+// 老带新返利记录
+message ReferralReward {
+  string reward_id = 1;
+  string referrer_id = 2;       // 推荐人
+  string referee_id = 3;        // 被推荐人（首充用户）
+  double recharge_amount = 4;   // 被推荐人首充金额
+  double reward_rate = 5;       // 0.05 / 0.08 / 0.12
+  double reward_amount = 6;
+  int64  created_at = 7;
+}
+
+message GetReferralRewardsRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+}
+
+message GetReferralRewardsResponse {
+  repeated ReferralReward rewards = 1;
+  double total_amount = 2;
+  int64  total_count = 3;
+}

@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package india.auth.v1;
+
+option go_package = "github.com/india/betting/proto/auth;authpb";
+
+// 用户注册请求
+message RegisterRequest {
+  string phone = 1;            // 印度手机号 +91xxxxxxxxxx
+  string password = 2;
+  string invite_code = 3;      // 老带新邀请码（可选）
+  string device_fingerprint = 4;
+}
+
+message RegisterResponse {
+  string user_id = 1;
+  string token = 2;
+}
+
+message LoginRequest {
+  string phone = 1;
+  string password = 2;
+  string device_fingerprint = 3;
+}
+
+message LoginResponse {
+  string user_id = 1;
+  string token = 2;
+  int64  expires_at = 3;
+}
+
+message RefreshTokenRequest {
+  string refresh_token = 1;
+}
+
+message RefreshTokenResponse {
+  string token = 1;
+  int64  expires_at = 2;
+}
+
+message LogoutRequest {
+  string token = 1;
+}

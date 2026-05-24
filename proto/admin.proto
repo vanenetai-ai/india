@@ -1,0 +1,123 @@
+syntax = "proto3";
+
+package india.admin.v1;
+
+option go_package = "github.com/india/betting/proto/admin;adminpb";
+
+import "user.proto";
+
+// =====================================================
+// 风控配置（对应后台风控面板）
+// =====================================================
+message RiskConfig {
+  // Win Go 杀率阈值 1%-95%
+  // 强制每期开出的数字必须为平台贡献不低于此比例的净利润
+  double win_go_kill_rate = 1;
+
+  // Coin Toss 基础胜率 45%-49%
+  double coin_toss_base_win_rate = 2;
+
+  // 单一账户连胜阈值 触发后下一局胜率 -10%
+  int32 streak_penalty_threshold = 3;
+
+  // 单一账户近期胜率阈值 超过则降胜率 10%
+  double user_recent_win_rate_threshold = 4;
+
+  // 熔断阈值 当日总出金 / 入金 比例 默认 0.8
+  double circuit_breaker_ratio = 5;
+
+  // 是否进入熔断 全盘最严苛模式
+  bool circuit_breaker_active = 6;
+
+  int64 updated_at = 7;
+}
+
+message GetRiskConfigRequest {}
+message GetRiskConfigResponse { RiskConfig config = 1; }
+
+message UpdateRiskConfigRequest { RiskConfig config = 1; }
+message UpdateRiskConfigResponse { RiskConfig config = 1; }
+
+// =====================================================
+// 用户管理 / 关联账号
+// =====================================================
+message AdminUserView {
+  india.user.v1.User user = 1;
+  double total_recharge = 2;
+  double total_withdraw = 3;
+  double net_profit = 4;       // 平台净盈利（正值代表平台赚）
+  int32  recent_win_count = 5;
+  int32  recent_lose_count = 6;
+  string last_ip = 7;
+  string last_device = 8;
+  // 是否在点杀名单（Point Kill）
+  bool   in_point_kill_list = 9;
+}
+
+message ListUsersRequest {
+  int32  page = 1;
+  int32  page_size = 2;
+  string keyword = 3;
+}
+
+message ListUsersResponse {
+  repeated AdminUserView users = 1;
+  int64 total = 2;
+}
+
+// 关联用户查询：返回与目标用户疑似为同一人/同团伙的账号
+message RelatedUser {
+  string user_id = 1;
+  string phone = 2;
+  // 关联类型: device / ip / withdraw_address / hedge_pattern
+  repeated string match_types = 3;
+  // 置信度 0-1
+  double confidence = 4;
+}
+
+message GetRelatedUsersRequest {
+  string user_id = 1;
+}
+
+message GetRelatedUsersResponse {
+  repeated RelatedUser related = 1;
+}
+
+// 加入 / 移出 点杀名单
+message UpdatePointKillRequest {
+  string user_id = 1;
+  bool   add = 2;     // true=加入 false=移除
+  string reason = 3;
+}
+
+message UpdatePointKillResponse {
+  bool ok = 1;
+}
+
+// 冻结 / 解冻
+message ToggleFreezeRequest {
+  string user_id = 1;
+  bool   freeze = 2;
+  string reason = 3;
+}
+
+message ToggleFreezeResponse {
+  bool ok = 1;
+}
+
+// =====================================================
+// 仪表盘
+// =====================================================
+message DashboardStats {
+  double today_recharge = 1;
+  double today_withdraw = 2;
+  double today_bet_amount = 3;
+  double today_payout = 4;
+  double today_net_profit = 5;
+  int64  active_users = 6;
+  int64  new_users = 7;
+  bool   circuit_breaker_active = 8;
+}
+
+message GetDashboardRequest {}
+message GetDashboardResponse { DashboardStats stats = 1; }
